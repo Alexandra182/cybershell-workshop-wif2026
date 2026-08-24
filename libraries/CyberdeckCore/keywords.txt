@@ -1,0 +1,23 @@
+# Sintaxis (resaltado) para CyberdeckCore
+
+Cyberdeck	KEYWORD1
+CyberdeckLGFX	KEYWORD1
+Boton	KEYWORD1
+EstadoBoton	KEYWORD1
+
+begin	KEYWORD2
+update	KEYWORD2
+pressed	KEYWORD2
+released	KEYWORD2
+held	KEYWORD2
+repeat	KEYWORD2
+setBrightness	KEYWORD2
+clear	KEYWORD2
+centerText	KEYWORD2
+title	KEYWORD2
+roundFrame	KEYWORD2
+
+UP	LITERAL1
+DOWN	LITERAL1
+SELECT	LITERAL1
+CANCEL	LITERAL1
