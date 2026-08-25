@@ -21,6 +21,7 @@
 */
 #include <CyberdeckCore.h>
 #include "quetzal_img.h"
+#include "jaguar_img.h"
 
 Cyberdeck deck;
 
@@ -56,7 +57,8 @@ void setup() {
   deck.clear(BG_COLOR);
   // draw the whole image in one go, straight from flash memory
   // (the array already has the bytes in the order the screen expects)
-  deck.gfx.pushImage(X0, Y0, QIMG_W, QIMG_H, QIMG);
+  //deck.gfx.pushImage(X0, Y0, QIMG_W, QIMG_H, QIMG);
+  deck.gfx.pushImage(59, 62, 120, 120, image_jaguar_pixels,(uint16_t)0x0000);
   drawStars(true);
 }
 
