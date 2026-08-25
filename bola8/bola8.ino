@@ -7,6 +7,21 @@
   - ANSWER   : SELECT = another answer, CANCEL = back to the menu.
 
   Board: ESP32 Dev Module · core 3.x · Huge APP partition · 115200
+
+  ----------------------------------------------------------------
+  HOW TO CUSTOMIZE — make this oracle YOURS. Look for the
+  "CUSTOMIZE:" comments in the code. Quick map:
+
+   1. The 4 modes ....... MODES[] below (short names!) and their
+                          ring color in MODE_HUE[].
+   2. The answers ....... answers.h (~20 per mode; short, ASCII).
+   3. Theme colors ...... BG_COLOR (background) and COL_ANSWER
+                          (text). RGB565: make your own with
+                          deck.gfx.color565(r, g, b) — see example 3.
+   4. Thinking time ..... THINKING_MS (suspense before the answer).
+   5. LED effects ....... leds.h (fxSplash/fxIdle/fxThinking/fxAnswer).
+   6. Boot animation .... splash_frames.h (export frames from Lopaka,
+                          https://lopaka.app) + timing in splash.h.
 */
 
 #include <CyberdeckCore.h>
@@ -27,19 +42,25 @@ auto& tft = deck.gfx;  // the Lopaka export uses "tft"
 SplashAnim splash;     // boot animation (little brain)
 Leds       leds;       // NeoPixel ring
 
-// Ring color (HSV, 0..65535) for each mode, in MODES[] order:
-//   Love, Destiny, Warning, Yes/No
+// CUSTOMIZE: ring color (HSV hue, 0..65535) for each mode, in MODES[] order.
+// Examples: 0=red 10000=orange 22000=green 40000=blue 52000=purple 58000=pink
 const uint16_t MODE_HUE[] = { 58000, 46000, 63000, 52000 };
 
 // ================================================================
 //  1) DATA
 // ================================================================
+// CUSTOMIZE: your 4 modes! Keep the names short so they fit the menu.
+// The answers for each one live in answers.h (same order).
 const char* MODES[]   = { "Love", "Destiny", "Warning", "Yes/No" };
 const int   MODES_Y[] = { 73, 102, 130, 158 };   // Y from the Lopaka export
 CDMenu menu;
 
-// Color of the answer text and of "Thinking" (the one you liked, from Love)
-const uint16_t COL_ANSWER = 0xC97F;
+// CUSTOMIZE: theme colors (RGB565 — build your own with deck.gfx.color565)
+const uint16_t BG_COLOR   = 0x3008;  // deep violet background
+const uint16_t COL_ANSWER = 0xC97F;  // answer + "Thinking" text (pink)
+
+// CUSTOMIZE: how long the oracle "thinks" before answering (ms)
+const uint32_t THINKING_MS = 1500;
 
 // Button icons (Lopaka bitmaps)
 static const unsigned char PROGMEM image_ButtonCenter_bits[]    = { 0x38, 0x44, 0xba, 0xba, 0xba, 0x44, 0x38 };
@@ -59,7 +80,7 @@ int      answerIdx   = 0;     // index of the chosen answer
 //  3) DRAWING — IDLE (Lopaka chrome + menu)
 // ================================================================
 void drawChrome() {
-  tft.fillScreen(0x3008);
+  tft.fillScreen(BG_COLOR);
   // title (size 2, fixed: if we don't set it, it inherits the previous
   // screen's size and comes out sometimes small, sometimes big)
   tft.setTextColor(COL_ANSWER);   // "Choose" in the Love color
@@ -93,7 +114,7 @@ void printCentered(const char* txt, int y) {
 //  4) DRAWING — THINKING (placeholder; the real animation comes later)
 // ================================================================
 void drawThinking() {
-  tft.fillScreen(0x3008);
+  tft.fillScreen(BG_COLOR);
   tft.setFreeFont(NULL);
   tft.setTextSize(2);
   tft.setTextColor(COL_ANSWER);
@@ -106,7 +127,7 @@ void animateThinking() {
   if (millis() - tDots < 300) return;
   tDots = millis();
   nDots = (nDots + 1) % 4;
-  tft.fillRect(95, 128, 50, 22, 0x3008);   // clear the dots area
+  tft.fillRect(95, 128, 50, 22, BG_COLOR);   // clear the dots area
   tft.setTextSize(2);
   tft.setTextColor(COL_ANSWER);
   String d = "";
@@ -146,7 +167,7 @@ void drawWrapped(const char* txt, uint16_t color) {
 }
 
 void drawAnswer() {
-  tft.fillScreen(0x3008);
+  tft.fillScreen(BG_COLOR);
   // mode name on top (white)
   tft.setFreeFont(NULL);
   tft.setTextSize(2);
@@ -229,7 +250,7 @@ void loop() {
 
     case THINKING:
       animateThinking();
-      if (millis() - tState > 1500) goTo(ANSWER);
+      if (millis() - tState > THINKING_MS) goTo(ANSWER);
       break;
 
     case ANSWER:
