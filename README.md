@@ -29,8 +29,10 @@ The quetzal in `6_quetzal` and the brain animation in `bola8` are just
 arrays of pixels (RGB565 format) stored in flash. To make your own:
 
 1. Go to **https://lopaka.app** and sign in (free).
-2. Create a project: platform **"TFT_eSPI, M5, Lovyan"**, display
-   **240×240**.
+2. Create a project: platform **"TFT_eSPI, M5, Lovyan"**, Screen Size
+   **Custom** + **Rounded**, **240**:
+
+   ![Lopaka new project settings](docs/lopaka_new_project.png)
 3. Add an **Image** layer and upload your picture (PNG works best —
    small, e.g. 100–150 px, and with the background color baked in).
 4. Open the **code panel** and copy the generated
