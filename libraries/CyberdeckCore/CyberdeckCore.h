@@ -5,6 +5,7 @@
   Placa    : ESP32 DevKit (WROOM-32)
   Pantalla : GC9A01 redonda 240x240 (SPI, LovyanGFX)
   Botones  : UP, DOWN, SELECT, CANCEL (a GND, INPUT_PULLUP)
+  NeoPixels: 10x WS2812B orden GRB en GPIO 25, manejados con FastLED
 
   Este núcleo es la base para programar la cyberdeck.
 
@@ -28,42 +29,67 @@
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
 
+// FastLED es el ÚNICO driver de los NeoPixels. NUNCA usar neopixelWrite()
+// del core ESP32 en nada que incluya esta librería: su driver RMT nuevo
+// choca con el legacy de FastLED y el ESP32 aborta con
+// "rmt(legacy): CONFLICT! driver_ng is not allowed to be used with the
+// legacy driver". (Usar FastLED 3.7.8; la 3.10.x tiene el driver roto.)
+#include <FastLED.h>
+
 // ----------------------------------------------------------------------
 // PINES POR DEFECTO (se pueden sobreescribir antes del #include)
 // ----------------------------------------------------------------------
+// Pines de la PCB SheMinds (revisión con pinout propio). En protoboard con
+// otro cableado, sobreescribe con #define ... antes del #include.
+
+// --- Pantalla GC9A01 (SPI) ---
 #ifndef PIN_TFT_SCK
-  #define PIN_TFT_SCK   18
+  #define PIN_TFT_SCK   5      // SCL_Pantalla
 #endif
 #ifndef PIN_TFT_MOSI
-  #define PIN_TFT_MOSI  23
+  #define PIN_TFT_MOSI  22     // SDA_Pantalla
 #endif
 #ifndef PIN_TFT_MISO
   #define PIN_TFT_MISO  -1     // GC9A01 no usa MISO
 #endif
 #ifndef PIN_TFT_CS
-  #define PIN_TFT_CS     5
+  #define PIN_TFT_CS    21     // CS_Pantalla
 #endif
 #ifndef PIN_TFT_DC
-  #define PIN_TFT_DC     2
+  #define PIN_TFT_DC    33     // DC_Pantalla
 #endif
 #ifndef PIN_TFT_RST
-  #define PIN_TFT_RST    4
-#endif
+  #define PIN_TFT_RST   -1     // -1 (confirmado): sin GPIO de reset; RST atado
+#endif                          //     al EN del ESP32 o a 3.3V con RC en la PCB.
 #ifndef PIN_TFT_BL
-  #define PIN_TFT_BL    15     // backlight; pon -1 si tu módulo no lo trae
-#endif
+  #define PIN_TFT_BL    -1     // -1 (confirmado): backlight siempre encendido
+#endif                          //     (atado a 3.3V, sin control PWM de brillo).
 
+// --- Botones ---
+// ⚠️⚠️ IMPORTANTE: UP/DOWN/SELECT/CANCEL están en GPIO 36/39/34/35, que son
+// pines SOLO-ENTRADA del ESP32 y **NO tienen pull-up interno**. La PCB DEBE
+// llevar una resistencia pull-up EXTERNA (~10k a 3.3V) en cada botón. El
+// botón sigue yendo a GND (LOW = presionado). Sin el pull-up externo, los
+// botones "flotan" y darán lecturas erráticas. (Ver _initBoton en el .cpp.)
 #ifndef PIN_BTN_UP
-  #define PIN_BTN_UP     32
+  #define PIN_BTN_UP     36    // UP  (input-only, requiere pull-up externo)
 #endif
 #ifndef PIN_BTN_DOWN
-  #define PIN_BTN_DOWN   33
+  #define PIN_BTN_DOWN   39    // DOWN (input-only, requiere pull-up externo)
 #endif
 #ifndef PIN_BTN_SELECT
-  #define PIN_BTN_SELECT 25
+  #define PIN_BTN_SELECT 34    // ENTER (input-only, requiere pull-up externo)
 #endif
 #ifndef PIN_BTN_CANCEL
-  #define PIN_BTN_CANCEL 26
+  #define PIN_BTN_CANCEL 35    // CANCEL (input-only, requiere pull-up externo)
+#endif
+
+// --- NeoPixels (tira WS2812B GRB, via FastLED) ---
+#ifndef PIN_NEOPIXEL
+  #define PIN_NEOPIXEL  25     // línea de datos de los NeoPixels
+#endif
+#ifndef CD_NUM_PIXELS
+  #define CD_NUM_PIXELS 10     // pixeles en la PCB SheMinds (1 si solo hay LED de estado)
 #endif
 
 // ----------------------------------------------------------------------
@@ -191,6 +217,16 @@ public:
 
   // ---- pantalla / energía ----
   void setBrightness(uint8_t v); // 0..255 (para atenuar y ahorrar batería)
+
+  // ---- NeoPixels (WS2812B GRB en PIN_NEOPIXEL, manejados con FastLED) ----
+  // Uso simple (color de estado): deck.led(255, 0, 0);
+  // Uso por pixel (animaciones):  deck.leds[i] = CRGB::Blue; deck.showLeds();
+  CRGB leds[CD_NUM_PIXELS];                  // buffer de pixeles (acceso directo)
+  void led(uint8_t r, uint8_t g, uint8_t b); // TODOS los pixeles a un color (+show)
+  void led(uint16_t color565);               // idem, con un color RGB565
+  void ledOff();                             // apaga todos los pixeles
+  void showLeds();                           // manda el buffer leds[] a la tira
+  void setLedBrightness(uint8_t v);          // brillo global de los pixeles (0-255)
 
   // ---- helpers de UI pensados para el círculo de 240x240 ----
   void clear(uint16_t color = TFT_BLACK);

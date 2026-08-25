@@ -12,6 +12,11 @@ released	KEYWORD2
 held	KEYWORD2
 repeat	KEYWORD2
 setBrightness	KEYWORD2
+led	KEYWORD2
+ledOff	KEYWORD2
+leds	KEYWORD2
+showLeds	KEYWORD2
+setLedBrightness	KEYWORD2
 clear	KEYWORD2
 centerText	KEYWORD2
 title	KEYWORD2

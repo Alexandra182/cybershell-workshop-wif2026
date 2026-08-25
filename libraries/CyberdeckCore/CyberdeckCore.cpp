@@ -19,11 +19,22 @@ void Cyberdeck::begin(uint8_t brillo) {
   _initBoton(BTN_DOWN,   PIN_BTN_DOWN);
   _initBoton(BTN_SELECT, PIN_BTN_SELECT);
   _initBoton(BTN_CANCEL, PIN_BTN_CANCEL);
+
+  // NeoPixels: FastLED es el único driver que los toca (ver nota en el .h).
+  // El sketch NO debe llamar FastLED.addLeds() de nuevo: ya queda registrado
+  // aquí y puede escribir directo en deck.leds[] + deck.showLeds().
+  FastLED.addLeds<WS2812B, PIN_NEOPIXEL, GRB>(leds, CD_NUM_PIXELS);
+  FastLED.setBrightness(90);
+  ledOff();
 }
 
 void Cyberdeck::_initBoton(Boton b, uint8_t pin) {
   EstadoBoton &e = _btn[b];
-  pinMode(pin, INPUT_PULLUP);
+  // Los GPIO 34-39 del ESP32 son SOLO-ENTRADA y NO tienen pull-up interno:
+  // ahí hace falta un pull-up EXTERNO en la PCB. Para el resto, usamos el
+  // pull-up interno. En ambos casos: botón a GND, LOW = presionado.
+  if (pin >= 34 && pin <= 39) pinMode(pin, INPUT);
+  else                        pinMode(pin, INPUT_PULLUP);
   e.pin              = pin;
   e.nivelEstable     = HIGH;   // suelto al arrancar (evita falso disparo)
   e.ultimaLectura    = HIGH;
@@ -90,6 +101,37 @@ bool Cyberdeck::repeat(Boton b) const   { return _btn[b].eventoRepeticion; }
 // PANTALLA / ENERGÍA
 // ----------------------------------------------------------------------
 void Cyberdeck::setBrightness(uint8_t v) { gfx.setBrightness(v); }
+
+// ----------------------------------------------------------------------
+// NEOPIXELS (tira WS2812B GRB, manejada SOLO con FastLED)
+// Prohibido neopixelWrite() aquí: su driver RMT choca con el de FastLED
+// y el ESP32 aborta con "rmt(legacy): CONFLICT!".
+// ----------------------------------------------------------------------
+void Cyberdeck::led(uint8_t r, uint8_t g, uint8_t b) {
+  fill_solid(leds, CD_NUM_PIXELS, CRGB(r, g, b));
+  FastLED.show();
+}
+
+void Cyberdeck::led(uint16_t color565) {
+  // Expande RGB565 -> RGB888 (0-255 por canal)
+  uint8_t r = ((color565 >> 11) & 0x1F) * 255 / 31;
+  uint8_t g = ((color565 >> 5)  & 0x3F) * 255 / 63;
+  uint8_t b = ( color565        & 0x1F) * 255 / 31;
+  led(r, g, b);
+}
+
+void Cyberdeck::ledOff() {
+  fill_solid(leds, CD_NUM_PIXELS, CRGB::Black);
+  FastLED.show();
+}
+
+void Cyberdeck::showLeds() {
+  FastLED.show();
+}
+
+void Cyberdeck::setLedBrightness(uint8_t v) {
+  FastLED.setBrightness(v);
+}
 
 // ----------------------------------------------------------------------
 // HELPERS DE UI (pensados para el círculo de 240x240)
