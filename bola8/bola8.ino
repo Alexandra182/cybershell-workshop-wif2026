@@ -3,8 +3,11 @@
   --------------------------------------------------------------
   State machine: IDLE (menu) → THINKING (~1.5s) → ANSWER.
   - IDLE     : UP/DOWN pick a mode, SELECT asks.
-  - THINKING : waits ~1.5s (simple animation for now).
+  - THINKING : the little brain animates while the oracle thinks.
   - ANSWER   : SELECT = another answer, CANCEL = back to the menu.
+
+  Code and comments are in English; everything shown ON THE DISPLAY
+  stays in Spanish (modes, answers, hints).
 
   Board: ESP32 Dev Module · core 3.x · Huge APP partition · 115200
 
@@ -51,13 +54,13 @@ const uint16_t MODE_HUE[] = { 58000, 46000, 63000, 52000 };
 // ================================================================
 // CUSTOMIZE: your 4 modes! Keep the names short so they fit the menu.
 // The answers for each one live in answers.h (same order).
-const char* MODES[]   = { "Love", "Destiny", "Warning", "Yes/No" };
+const char* MODES[]   = { "Amor", "Destino", "Advertencia", "Si/No" };
 const int   MODES_Y[] = { 73, 102, 130, 158 };   // Y from the Lopaka export
 CDMenu menu;
 
 // CUSTOMIZE: theme colors (RGB565 — build your own with deck.gfx.color565)
 const uint16_t BG_COLOR   = 0x3008;  // deep violet background
-const uint16_t COL_ANSWER = 0xC97F;  // answer + "Thinking" text (pink)
+const uint16_t COL_ANSWER = 0xC97F;  // answer + "Pensando" text (pink)
 
 // CUSTOMIZE: how long the oracle "thinks" before answering (ms)
 const uint32_t THINKING_MS = 1500;
@@ -83,10 +86,10 @@ void drawChrome() {
   tft.fillScreen(BG_COLOR);
   // title (size 2, fixed: if we don't set it, it inherits the previous
   // screen's size and comes out sometimes small, sometimes big)
-  tft.setTextColor(COL_ANSWER);   // "Choose" in the Love color
+  tft.setTextColor(COL_ANSWER);   // "Elige" in the Love color
   tft.setFreeFont(&Petme8x8);
   tft.setTextSize(2);
-  tft.drawString("Choose", 45, 44);
+  tft.drawString("Elige", 45, 44);
   tft.setFreeFont(NULL);
   tft.setTextSize(1);
   // button icons + hints
@@ -94,8 +97,8 @@ void drawChrome() {
   tft.drawBitmap(47, 203, image_ButtonUp_copy_1_bits, 7, 4, 0x9BB5);
   tft.drawBitmap(125, 198, image_ButtonCenter_bits,   7, 7, 0x9BB5);
   tft.setTextColor(0x9BB5);
-  tft.drawString("Move", 58, 199);
-  tft.drawString("Select", 135, 198);
+  tft.drawString("Mover", 58, 199);
+  tft.drawString("Seleccionar", 135, 198);
 }
 
 void drawIdle() {
@@ -111,28 +114,34 @@ void printCentered(const char* txt, int y) {
 }
 
 // ================================================================
-//  4) DRAWING — THINKING (placeholder; the real animation comes later)
+//  4) DRAWING — THINKING (the little brain loops while the oracle thinks)
 // ================================================================
-void drawThinking() {
-  tft.fillScreen(BG_COLOR);
-  tft.setFreeFont(NULL);
-  tft.setTextSize(2);
-  tft.setTextColor(COL_ANSWER);
-  printCentered("Thinking", 100);
+uint32_t tFrame   = 0;
+uint8_t  frameIdx = 0;
+
+void drawThinkingFrame() {
+  // clear the area and draw the frame letting the black show as violet
+  tft.fillRect(SPLASH_X, SPLASH_Y, SPLASH_W, SPLASH_H, BG_COLOR);
+  tft.pushImage(SPLASH_X, SPLASH_Y, SPLASH_W, SPLASH_H,
+                SPLASH_FRAMES[frameIdx], (uint16_t)0x0000);
 }
 
-uint32_t tDots = 0;
-uint8_t  nDots = 0;
-void animateThinking() {
-  if (millis() - tDots < 300) return;
-  tDots = millis();
-  nDots = (nDots + 1) % 4;
-  tft.fillRect(95, 128, 50, 22, BG_COLOR);   // clear the dots area
-  tft.setTextSize(2);
+void drawThinking() {
+  tft.fillScreen(BG_COLOR);
+  frameIdx = 0;
+  tFrame   = millis();
+  drawThinkingFrame();
+  tft.setFreeFont(NULL);
+  tft.setTextSize(1);
   tft.setTextColor(COL_ANSWER);
-  String d = "";
-  for (uint8_t i = 0; i < nDots; i++) d += ".";
-  printCentered(d.c_str(), 128);
+  printCentered("Pensando...", 205);
+}
+
+void animateThinking() {
+  if (millis() - tFrame < 125) return;      // ~8 fps, like the splash
+  tFrame   = millis();
+  frameIdx = (frameIdx + 1) % SPLASH_N_FRAMES;
+  drawThinkingFrame();
 }
 
 // ================================================================
@@ -178,7 +187,7 @@ void drawAnswer() {
   // hint
   tft.setTextSize(1);
   tft.setTextColor(0x9BB5);
-  printCentered("SELECT: again   CANCEL: back", 195);
+  printCentered("SELECT: otra   CANCEL: volver", 195);
 }
 
 // ================================================================

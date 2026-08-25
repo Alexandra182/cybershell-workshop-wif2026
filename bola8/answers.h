@@ -1,11 +1,14 @@
 /*
   answers.h — Oracle answers per mode (Magic 8-Ball)
   --------------------------------------------------------------
-  Draft, ~20 per mode. Short phrases, plain ASCII so the default
-  font draws them correctly. Edit as you like.
+  ~20 per mode. Short phrases, plain ASCII (no accents or "ñ")
+  so the default font draws them correctly.
+
+  CUSTOMIZE: edit the answers as you like! Keep them short
+  (they word-wrap at 14 characters per line, max 4 lines).
 
   Array order MUST match MODES[] in the sketch:
-     0 = Love   1 = Destiny   2 = Warning   3 = Yes/No
+     0 = Amor   1 = Destino   2 = Advertencia   3 = Si/No
 */
 #ifndef ANSWERS_H
 #define ANSWERS_H
@@ -13,43 +16,43 @@
 #include <Arduino.h>
 
 const char* const ANS_LOVE[] = {
-  "Love is coming",      "Be patient",           "Open your heart",
-  "Someone watches you", "Let go of the past",   "A reunion is near",
-  "Trust yourself",      "Do not force it",      "Fate unites you",
-  "Trust your gut",      "A sign is coming",     "Be honest",
-  "Give it time",        "Yes, they love you",   "Cherish what you have",
-  "A new beginning",     "The silence speaks",   "Forgive and move on",
-  "Your light attracts", "You will smile soon"
+  "El amor llega",       "Ten paciencia",        "Abre tu corazon",
+  "Alguien te observa",  "Suelta el pasado",     "Un reencuentro viene",
+  "Confia en ti",        "No fuerces nada",      "El destino los une",
+  "Escucha tu intuicion","Llega un aviso",       "Se sincera",
+  "Date tiempo",         "Si, es correspondido", "Cuida lo que tienes",
+  "Un nuevo comienzo",   "El silencio habla",    "Perdona y avanza",
+  "Tu luz atrae",        "Pronto sonreiras"
 };
 
 const char* const ANS_DESTINY[] = {
-  "The path opens",      "Trust the process",    "Big changes ahead",
-  "All in good time",    "Take the first step",  "The universe conspires",
-  "One door closes",     "Another one opens",    "Follow your heart",
-  "Luck smiles on you",  "Fear no change",       "Your moment is near",
-  "Persist and prevail", "Chance favors you",    "Watch for the signs",
-  "An unexpected turn",  "Sow today",            "You will reap later",
-  "Destiny is yours",    "Advance without fear"
+  "El camino se abre",   "Confia en el proceso", "Grandes cambios vienen",
+  "Todo a su tiempo",    "Da el primer paso",    "El universo conspira",
+  "Una puerta se cierra","Otra se abre",         "Sigue tu corazon",
+  "La suerte te sonrie", "No temas al cambio",   "Tu momento llega",
+  "Persiste y venceras", "El azar te favorece",  "Observa los signos",
+  "Un giro inesperado",  "Siembra hoy",          "Cosecharas luego",
+  "El destino es tuyo",  "Avanza sin miedo"
 };
 
 const char* const ANS_WARNING[] = {
-  "Be careful",          "Do not trust so fast", "Think before acting",
-  "Something is hidden", "Retrace your steps",   "Not all is as it seems",
-  "Keep your secrets",   "Avoid that decision",  "Wait for a sign",
-  "Watch your words",    "Someone is not honest","Stop and observe",
-  "Trust your instinct", "Haste brings mistakes","Protect your energy",
-  "Danger on the road",  "Do not lend it",       "Be prudent today",
-  "Listen to that doubt","Look twice first"
+  "Ten cuidado",         "No confies tan rapido","Piensa antes de actuar",
+  "Algo se oculta",      "Revisa tus pasos",     "No todo es lo que ves",
+  "Guarda tus secretos", "Evita esa decision",   "Espera un aviso",
+  "Cuida tus palabras",  "Alguien no es sincero","Detente y observa",
+  "No ignores tu instinto","El apuro trae errores","Protege tu energia",
+  "Peligro en el camino","No prestes lo que amas","Se prudente hoy",
+  "Escucha esa duda",    "Mira bien antes"
 };
 
 const char* const ANS_YESNO[] = {
-  "Yes",                 "No",                   "Maybe",
-  "Without a doubt",     "Ask again later",      "All signs say yes",
-  "Do not count on it",  "Very likely",          "I doubt it",
-  "Trust me: yes",       "Better not",           "The future is unclear",
-  "Definitely yes",      "Definitely no",        "The stars say yes",
-  "Not the right time",  "Persist: it will be",  "The answer is no",
-  "Perhaps soon",        "Yes, but wait"
+  "Si",                  "No",                   "Tal vez",
+  "Sin duda",            "Pregunta luego",       "Todo indica que si",
+  "No cuentes con ello", "Muy probable",         "Lo veo dificil",
+  "Confia: si",          "Mejor no",             "El futuro es incierto",
+  "Definitivamente si",  "Definitivamente no",   "Los astros dicen si",
+  "No es el momento",    "Persiste y sera si",   "La respuesta es no",
+  "Quizas pronto",       "Si, pero espera"
 };
 
 // Table per mode + how many answers each one has
