@@ -22,6 +22,8 @@
     RESULT -> screen + LED ring show it, CANCEL goes back
 
   bola8 is exactly this pattern with two more states.
+  >>> Look for the "CUSTOMIZE:" comments — those are the lines
+  >>> you can safely change to make it your own!
   ================================================================
 */
 #include <CyberdeckCore.h>
@@ -29,10 +31,11 @@
 Cyberdeck deck;
 CDMenu    menu;
 
+// CUSTOMIZE: your own menu! Change the 4 options (keep them short)...
 const char* ITEMS[]  = { "Pink", "Blue", "Green", "Gold" };
 const int   ITEM_Y[] = { 73, 102, 130, 158 };   // one Y per row
 
-// colors per item: display (RGB565) and LED ring (RGB)
+// ...and give each option its display color (RGB565) and ring color (r,g,b):
 const uint16_t COL565[] = { 0xC97F, 0x34DF, 0x2647, 0xFE40 };
 const uint8_t  COL_RGB[][3] = {
   { 255, 40, 120 }, { 40, 120, 255 }, { 40, 220, 80 }, { 255, 180, 0 }
@@ -65,7 +68,7 @@ void setup() {
   menu.count = 4;
   menu.itemY = ITEM_Y;
   menu.itemX = 56;
-  menu.box(35, 164, 19, 0xC97F);      // pink highlight box
+  menu.box(35, 164, 19, 0xC97F);      // CUSTOMIZE: highlight box color
   menu.colors(0xFFFF, 0xFFFF);        // white text (normal and selected)
 
   drawMenu();

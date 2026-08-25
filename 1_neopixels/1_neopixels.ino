@@ -19,6 +19,9 @@
     2. one color per pixel (0=red ... 9=blue)
     3. rotating rainbow
     4. breathing (fade in/out) in violet
+
+  >>> Look for the "CUSTOMIZE:" comments — those are the lines
+  >>> you can safely change to make it your own!
   ================================================================
 */
 #include <CyberdeckCore.h>
@@ -37,25 +40,25 @@ void showDemo(int d) {
 
 void setup() {
   deck.begin();                 // display + buttons + NeoPixels
-  deck.setLedBrightness(60);    // gentle: easy on the eyes and the current
+  deck.setLedBrightness(60);    // CUSTOMIZE: brightness 0..255 (60 = gentle)
   showDemo(0);
 }
 
 void loop() {
   uint32_t t    = millis();
-  int      demo = (t / 3000) % N_DEMOS;   // switch demo every 3 s
+  int      demo = (t / 3000) % N_DEMOS;   // CUSTOMIZE: 3000 = ms per demo
 
   static int lastDemo = -1;
   if (demo != lastDemo) { lastDemo = demo; showDemo(demo); }
 
   switch (demo) {
     case 0:                               // all pixels, same color
-      deck.led(255, 40, 120);             // pink
+      deck.led(255, 40, 120);             // CUSTOMIZE: your color! (r, g, b, 0..255 each)
       break;
 
     case 1:                               // a different color per pixel
       for (int i = 0; i < CD_NUM_PIXELS; i++)
-        deck.leds[i] = CHSV(i * 25, 255, 255);   // hue from position
+        deck.leds[i] = CHSV(i * 25, 255, 255);   // hue from position (0..255 = color wheel)
       deck.showLeds();
       break;
 
@@ -66,13 +69,13 @@ void loop() {
       break;
 
     case 3: {                             // violet breathing
-      uint8_t brightness = sin8(t / 8);   // 0..255 wave
+      uint8_t brightness = sin8(t / 8);   // CUSTOMIZE: t / 8 — bigger = slower breathing
       for (int i = 0; i < CD_NUM_PIXELS; i++)
-        deck.leds[i] = CHSV(200, 255, brightness);
+        deck.leds[i] = CHSV(200, 255, brightness);  // CUSTOMIZE: 200 = hue (0 red, 96 green, 160 blue, 200 violet)
       deck.showLeds();
       break;
     }
   }
 
-  delay(16);                              // ~60 fps
+  delay(100);                              // CUSTOMIZE: animation speed (smaller = faster)
 }

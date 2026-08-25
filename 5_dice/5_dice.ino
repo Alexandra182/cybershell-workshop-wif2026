@@ -16,6 +16,8 @@
 
   RESULT shows the number big on screen and lights that many LEDs.
   bola8 has exactly this shape: IDLE -> THINKING -> ANSWER.
+  >>> Look for the "CUSTOMIZE:" comments — those are the lines
+  >>> you can safely change to make it your own!
   ================================================================
 */
 #include <CyberdeckCore.h>
@@ -58,7 +60,7 @@ void drawResult() {
   deck.centerText("SELECT: again", 200, 1, 0x9BB5);
   // light as many LEDs as the roll (green)
   deck.ledOff();
-  for (int i = 0; i < roll; i++) deck.leds[i] = CRGB(40, 220, 80);
+  for (int i = 0; i < roll; i++) deck.leds[i] = CRGB(40, 220, 80);  // CUSTOMIZE: LED color
   deck.showLeds();
 }
 
@@ -67,7 +69,8 @@ void goTo(State s) {
   tState = millis();                        // remember when we entered
   switch (s) {
     case IDLE:    drawIdle();    break;
-    case ROLLING: roll = esp_random() % 6 + 1;   // decide the result now
+    case ROLLING: roll = esp_random() % 6 + 1;   // CUSTOMIZE: % 6 = a 6-sided die
+                                                 // (up to % 10 — only 10 LEDs!)
                   drawRolling(); break;
     case RESULT:  drawResult();  break;
   }
@@ -89,7 +92,7 @@ void loop() {
 
     case ROLLING:
       animateRolling();
-      if (millis() - tState > 1000) goTo(RESULT);   // 1 s of suspense
+      if (millis() - tState > 1000) goTo(RESULT);   // CUSTOMIZE: 1000 = ms of suspense
       break;
 
     case RESULT:

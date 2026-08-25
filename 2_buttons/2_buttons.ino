@@ -17,6 +17,8 @@
 
   Each button: serial message + name on screen + LED ring color
     UP = blue, DOWN = green, SELECT = pink, CANCEL = off
+  >>> Look for the "CUSTOMIZE:" comments — those are the lines
+  >>> you can safely change to make it your own!
   ================================================================
 */
 #include <CyberdeckCore.h>
@@ -51,6 +53,7 @@ void loop() {
       Serial.printf("PRESSED:  %s\n", NAMES[b]);
       showButton(NAMES[b]);
       switch (b) {
+        // CUSTOMIZE: pick your own (r, g, b) color for each button!
         case BTN_UP:     deck.led(0, 80, 255);   break;  // blue
         case BTN_DOWN:   deck.led(0, 255, 60);   break;  // green
         case BTN_SELECT: deck.led(255, 40, 120); break;  // pink
@@ -62,6 +65,7 @@ void loop() {
   }
 
   // --- serial -> board: r=red g=green b=blue x=off ---
+  // CUSTOMIZE: add your own letters! e.g. case 'p': deck.led(255,0,255); ...
   if (Serial.available()) {
     char c = Serial.read();
     switch (c) {

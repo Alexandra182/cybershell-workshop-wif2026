@@ -24,6 +24,8 @@
   off, so keep important content near the center (60..180).
 
   Press SELECT to move through the 4 demo pages.
+  >>> Look for the "CUSTOMIZE:" comments — those are the lines
+  >>> you can safely change to make it your own!
   ================================================================
 */
 #include <CyberdeckCore.h>
@@ -38,13 +40,14 @@ void drawPage(int p) {
       deck.clear(0x3008);                          // violet background
       deck.centerText("DISPLAY", 60, 2, 0xC97F);   // size 2, pink
       deck.centerText("centered text", 105, 1, TFT_WHITE);
-      deck.centerText("size 1, gray-blue", 125, 1, 0x9BB5);
+      deck.centerText("size 1, gray-blue", 125, 1, 0x9BB5);   // CUSTOMIZE: try your text here
       deck.centerText("BIG", 150, 3, TFT_GREEN);   // size 3
       break;
 
     case 1: { // your own colors with color565
       deck.clear(TFT_BLACK);
       deck.centerText("color565(r,g,b)", 55, 1, TFT_WHITE);
+      // CUSTOMIZE: invent your own colors — change the (r, g, b) values
       uint16_t orange = deck.gfx.color565(255, 140, 0);
       uint16_t teal   = deck.gfx.color565(0, 180, 170);
       uint16_t purple = deck.gfx.color565(160, 60, 255);
@@ -57,6 +60,7 @@ void drawPage(int p) {
     case 2:   // shapes with deck.gfx — center is (120, 120)
       deck.clear(0x3008);
       deck.centerText("shapes", 40, 1, TFT_WHITE);
+      // CUSTOMIZE: move the shapes, change sizes and colors
       deck.gfx.fillCircle(120, 120, 50, 0xC97F);       // filled circle
       deck.gfx.drawCircle(120, 120, 70, TFT_WHITE);    // outline
       deck.gfx.drawLine(50, 190, 190, 190, TFT_GREEN); // line
@@ -67,7 +71,7 @@ void drawPage(int p) {
       deck.gfx.setTextSize(2);
       deck.gfx.setTextColor(0xC97F);
       deck.gfx.setCursor(60, 100);      // x, y = top-left of the text
-      deck.gfx.print("print() at");
+      deck.gfx.print("print() at");     // CUSTOMIZE: write anything you like
       deck.gfx.setCursor(60, 125);
       deck.gfx.print("any position");
       break;
